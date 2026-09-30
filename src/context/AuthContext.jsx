@@ -32,6 +32,9 @@ import { onAuthStateChanged } from 'firebase/auth'
             dispatch({ type: 'AUTH_IS_READY', payload: user })
             unsubscribe()
         });
+
+        
+
     }, []);
 
     console.log('AuthContext state:', state)

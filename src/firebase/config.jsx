@@ -1,6 +1,6 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-import { getFirestore } from 'firebase/firestore';
+import { getFirestore, Timestamp, collection, addDoc, onSnapshot, query, where, orderBy, deleteDoc, doc} from 'firebase/firestore';
 import { getAuth, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth'
 
 // TODO: Add SDKs for Firebase products that you want to use
@@ -23,4 +23,7 @@ const firebaseApp = initializeApp(firebaseConfig);
 const db = getFirestore(firebaseApp);
 const projectAuth = getAuth(firebaseApp)
 
-export { db, projectAuth, createUserWithEmailAndPassword, updateProfile }
+//timestamp
+const timestamp = Timestamp;
+
+export { db, projectAuth, createUserWithEmailAndPassword, updateProfile, timestamp, collection, addDoc, onSnapshot, query, where, orderBy, deleteDoc, doc }

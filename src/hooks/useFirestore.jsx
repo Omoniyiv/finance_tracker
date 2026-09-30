@@ -1,7 +1,7 @@
 
 
 import { useReducer, useEffect, useState } from 'react'
-import{ projectFirestore } from '../firebase/config'
+import { db, timestamp, collection, addDoc, deleteDoc, doc } from '../firebase/config'
 
 
 let initialState = {
@@ -16,42 +16,54 @@ const firestoreReducer = (state, action) => {
     switch (action.type) {
         
         case 'IS_PENDING':
-            return{ isPending: true, document: null, success: false, error: null}
+            return{...state, isPending: true, document: null, success: false, error: null}
 
         case 'ADDED_DOCUMENT':
-            return { isPending: false, document: action.payload, success: true, error: null }
+            return {...state, isPending: false, document: action.payload, success: true, error: null }
 
         case 'ERROR':
-            return{ isPending: false, document: null, success: false, error: action.payload }
-
+            return{...state, isPending: false, document: null, success: false, error: action.payload }
+        case 'DELETED_DOCUMENT':
+            return {...state, isPending: false, document: action.payload, success: true, error: null}
         default:
             return state
     }
 }
 
-export const useFirestore = (collection) => {
+export const useFirestore = (collectionName) => {
     const [response, dispatch] = useReducer(firestoreReducer, initialState);
     const[isCancelled, setIsCancelled] = useState(false);
 
 
     // collection ref
-    const ref = projectFirestore.collection(collection)
+    const ref = collection(db, collectionName)
 
     // only dispatch if not cancelled
-    const dispatchIfNotCancelled = (action) => {
+    // const dispatchIfNotCancelled = (action) => {
 
-        if(!isCancelled) {
+    //     if(!isCancelled) {
+    //         dispatch(action)
+    //     }
+    // }
+
+    const dispatchIfNotCancelled = (action) => {
+        console.log('dispatchIfNotCancelled called:', action)
+        console.log('isCancelled:', isCancelled)
+
+        if (!isCancelled) {
+            console.log('DISPATCHING:', action)
             dispatch(action)
         }
     }
 
-
     // add a document
     const addDocument = async (doc) =>  {
-        dispatch({type: 'IS_PENDING'})
+        dispatch({ type: 'IS_PENDING' })
 
         try {
-            const addedDoc = await ref.add(doc)
+            const  createdAt = timestamp.fromDate(new Date())
+            const addedDoc = await addDoc(ref, {...doc, createdAt})
+            console.log('addedDocu: ', addedDoc)
             dispatchIfNotCancelled({ type: 'ADDED_DOCUMENT', payload: addedDoc})
 
         }
@@ -61,8 +73,18 @@ export const useFirestore = (collection) => {
     }
 
     // delete a document
-    const deleteDocument = (id) => {
+    const deleteDocument = async(id) => {
 
+        dispatch({ type: 'IS_PENDING' })
+
+        try {
+            const deletedDoc = await deleteDoc(doc(ref, id))
+            console.log('deletedDocu: ', deletedDoc)
+            dispatchIfNotCancelled({ type: 'DELETED_DOCUMENT', payload: deletedDoc})
+        }
+        catch(err) {
+            dispatchIfNotCancelled({ type: 'ERROR', payload: 'could not delete' })
+        }
     }
 
     //cleanup function
