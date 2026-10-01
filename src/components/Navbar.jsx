@@ -15,7 +15,7 @@ export default function Navbar() {
   return (
     <nav className={styles.navbar}>
       <ul>
-        <li className={styles.title}>myMoney</li>
+        <li className={styles.title}>myFinancesApp</li>
         {!user && (
             <>
               <li><Link to="/login">Login</Link></li>

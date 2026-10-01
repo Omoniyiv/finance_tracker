@@ -24,7 +24,7 @@ const firestoreReducer = (state, action) => {
         case 'ERROR':
             return{...state, isPending: false, document: null, success: false, error: action.payload }
         case 'DELETED_DOCUMENT':
-            return {...state, isPending: false, document: action.payload, success: true, error: null}
+            return {...state, isPending: false, document: null, success: true, error: null}
         default:
             return state
     }
@@ -39,22 +39,13 @@ export const useFirestore = (collectionName) => {
     const ref = collection(db, collectionName)
 
     // only dispatch if not cancelled
-    // const dispatchIfNotCancelled = (action) => {
-
-    //     if(!isCancelled) {
-    //         dispatch(action)
-    //     }
-    // }
-
     const dispatchIfNotCancelled = (action) => {
-        console.log('dispatchIfNotCancelled called:', action)
-        console.log('isCancelled:', isCancelled)
 
-        if (!isCancelled) {
-            console.log('DISPATCHING:', action)
+        if(!isCancelled) {
             dispatch(action)
         }
     }
+
 
     // add a document
     const addDocument = async (doc) =>  {
@@ -80,7 +71,7 @@ export const useFirestore = (collectionName) => {
         try {
             const deletedDoc = await deleteDoc(doc(ref, id))
             console.log('deletedDocu: ', deletedDoc)
-            dispatchIfNotCancelled({ type: 'DELETED_DOCUMENT', payload: deletedDoc})
+            dispatchIfNotCancelled({ type: 'DELETED_DOCUMENT' })
         }
         catch(err) {
             dispatchIfNotCancelled({ type: 'ERROR', payload: 'could not delete' })
